@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>GrowthLab</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #002366; 
+            color: white; 
+            font-family: 'Roboto Mono', monospace;
+            display: flex;
+        }
+
+        /* Fixed Sidebar (Desktop) - EXACT MATCH */
+        .header {
+            width: 200px; 
+            height: 100vh; 
+            position: fixed; 
+            left: 0; top: 0;
+            background-color: #003399; 
+            padding: 20px; 
+            box-sizing: border-box;
+            z-index: 1000; 
+        }
+
+        /* Mobile Header Container */
+        .mobile-top-bar {
+            display: none;
+            background: #003399;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 58px;
+            z-index: 1100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            align-items: center;
+        }
+
+        .menu-toggle {
+            background: transparent;
+            color: white;
+            border: none;
+            font-size: 30px;
+            padding: 0 20px;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .mobile-page-title {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .logo, .header-right a {
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            display: block;
+            width: 100%;
+            background-color: #002366; 
+            margin-bottom: 12px;
+            text-align: center;
+            border-radius: 4px;
+            padding: 8px 0;
+            font-size: 16px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .logo:hover, .header-right a:hover {
+            background-color: #ffffff;
+            color: #002366;
+        }
+
+        .active {
+            background-color: #ffffff !important; 
+            color: #002366 !important; 
+        }
+
+        /* Content Area Alignment */
+        .content-wrapper {
+            margin-left: 200px; 
+            flex-grow: 1;
+            display: flex; /* Allows the control panel + canvas to sit side-by-side */
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* GROWTH LAB CONTROL PANEL (Vertical 2nd Column) */
+        .gl-controls {
+            width: 250px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-sizing: border-box;
+        }
+
+        .canvas-area {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #001a4d;
+            overflow: auto;
+        }
+
+        canvas { 
+            border: 1px solid rgba(255,255,255,0.2); 
+            background: #001a4d;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        /* Elements within Control Panel */
+        .radio-group {
+            display: flex;
+            flex-direction: column; gap: 10px;
+            padding: 10px; background: rgba(0,0,0,0.2); border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .button-group { display: flex; flex-direction: column; gap: 10px; }
+
+        button { 
+            background: #0044cc; color: white; border: 1px solid white; 
+            padding: 12px; cursor: pointer; font-weight: bold; font-family: inherit;
+        }
+
+        button:hover:not(:disabled) { background: white; color: #002366; }
+        button:disabled { opacity: 0.3; }
+
+        .auto-btn { border-color: #00d4ff; color: #00d4ff; }
+        .reset-btn { border-color: #ff4d4d; color: #ff4d4d; margin-top: 10px; }
+        #stats { font-size: 0.85em; color: #cbd5e1; line-height: 1.6; }
+
+        /* --- MOBILE STYLES --- */
+        @media screen and (max-width: 768px) {
+            body { flex-direction: column; }
+            .mobile-top-bar { display: flex; }
+
+            .header {
+                width: 100%; height: auto; position: fixed;
+                top: 58px; left: -100%; padding: 15px;
+                background-color: #003399; transition: left 0.3s ease;
+                display: block; z-index: 1200;
+            }
+            .header.show { left: 0; }
+
+            .content-wrapper {
+                margin-left: 0;
+                flex-direction: column;
+                overflow-y: auto;
+                padding-top: 58px;
+            }
+
+            .gl-controls { width: 100%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+            .canvas-area { padding: 20px; }
+            canvas { width: 100% !important; height: auto !important; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="mobile-top-bar">
+        <button class="menu-toggle" onclick="handleMenuClick(null)">☰</button>
+        <span class="mobile-page-title">GrowthLab</span>
+    </div>
+
+    <div class="header" id="sidebarMenu">
+       <a onclick="handleMenuClick(showWork)" class="logo" style="font-weight: bold; margin-bottom: 40px">eresweb.org</a>
+        <div class="header-right">
+            <a onclick="handleMenuClick(showCV)">CV</a>
+            <a onclick="handleMenuClick(showWork)">IT_Work</a>
+            <a onclick="handleMenuClick(showHometown)">Photography</a>
+            <a onclick="handleMenuClick(showRacing)">Racing</a>
+            <a onclick="handleMenuClick(showSoul)">Soulware</a>
+            <a onclick="handleMenuClick(showThis)">This&That</a>
+<a onclick="handleMenuClick(() => {
+    if (window.innerWidth <= 768) {
+        alert('Large screen necessary.');
+    } else {
+        window.open('PT.html', '_blank');
+    }
+})">periactiveTable</a>
+            <a class="active" onclick="handleMenuClick(showGL)">growthLab</a>
+            <a onclick="window.open('http://github.com/goeru-code','_blank')">On_Github</a>
+            <a onclick="handleMenuClick(showBlog)">Log</a>
+        </div>
+    </div>
+
+    <div class="content-wrapper">
+        
+        <div class="gl-controls">
+            <h2 style="margin: 0; font-size: 1.2em;">Growth Lab</h2>
+            <div style="color: #00d4ff; font-size: 0.75em; font-weight: bold;">
+                PARCEL LIMIT: 50%
+            </div>
+
+            <div class="radio-group">
+                <strong>Max Interfaces:</strong>
+                <label><input type="radio" name="limit" value="1"> 1 (Pairs)</label>
+                <label><input type="radio" name="limit" value="2" checked> 2 (Snakes)</label>
+                <label><input type="radio" name="limit" value="3"> 3 (Branches)</label>
+                <label><input type="radio" name="limit" value="4"> 4 (Dense)</label>
+            </div>
+
+            <div class="button-group">
+                <button id="btn1" onclick="grow()">Pulse x1</button>
+                <button id="btn2" onclick="growMass(20)">Burst x20</button>
+                <button id="btnAuto" class="auto-btn" onclick="startAutoGrow()">Auto-Evolve</button>
+                <button class="reset-btn" onclick="resetSim()">Reset Universe</button>
+            </div>
+
+            <div id="stats">
+                Population: 0 / 800<br>
+                Occupied: 0%
+            </div>
+        </div>
+
+        <div class="canvas-area">
+            <canvas id="simCanvas" width="800" height="800"></canvas>
+        </div>
+
+    </div>
+
+    <script src="index.js"></script>
+    <script>
+        function handleMenuClick(actionFunction) {
+            if (actionFunction && typeof actionFunction === 'function') {
+                actionFunction();
+            }
+            const menu = document.getElementById('sidebarMenu');
+            if (window.innerWidth <= 768) {
+                menu.classList.toggle('show');
+            }
+        }
+
+        // --- GROWTH LAB LOGIC ---
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const stats = document.getElementById('stats');
+        
+        const GRID_SIZE = 40; 
+        const SLOT_SIZE = 20;
+        const MEMBER_SIZE = 10;
+        const OFFSET = 5;
+        const TOTAL_PARCELS = GRID_SIZE * GRID_SIZE; 
+        const MAX_POP = TOTAL_PARCELS * 0.5; 
+        
+        let population = [];
+        let grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+        let autoInterval = null;
+
+        const COLOR_MEMBER = "#00d4ff"; 
+        const COLOR_LINK = "#ffffff";   
+        const COLOR_GRID = "rgba(255, 255, 255, 0.05)";
+
+        function drawGrid() {
+            ctx.beginPath();
+            ctx.strokeStyle = COLOR_GRID; ctx.lineWidth = 1;
+            for (let i = 0; i <= GRID_SIZE; i++) {
+                ctx.moveTo(i * SLOT_SIZE, 0); ctx.lineTo(i * SLOT_SIZE, canvas.height);
+                ctx.moveTo(0, i * SLOT_SIZE); ctx.lineTo(canvas.width, i * SLOT_SIZE);
+            }
+            ctx.stroke();
+        }
+
+        function resetSim() {
+            if (autoInterval) stopAutoGrow();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            population = [];
+            grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+            drawGrid();
+            updateStats();
+        }
+
+        function startAutoGrow() {
+            if (population.length >= MAX_POP || autoInterval) return;
+            autoInterval = setInterval(() => {
+                if (!grow()) stopAutoGrow();
+            }, 100);
+        }
+
+        function stopAutoGrow() {
+            clearInterval(autoInterval);
+            autoInterval = null;
+        }
+
+        function grow() {
+            const limit = parseInt(document.querySelector('input[name="limit"]:checked')?.value || 2);
+            if (population.length >= MAX_POP) return false;
+            if (population.length === 0) {
+                addMember(20, 20);
+                return true;
+            } else {
+                let candidates = [];
+                for (let p of population) {
+                    if (p.connections < limit) {
+                        let neighbors = getEmptyNeighbors(p.r, p.c);
+                        neighbors.forEach(n => candidates.push({ target: n, parent: p }));
+                    }
+                }
+                if (candidates.length > 0) {
+                    let choice = candidates[Math.floor(Math.random() * candidates.length)];
+                    choice.parent.connections++;
+                    addMember(choice.target.r, choice.target.c, choice.parent);
+                    updateStats();
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function growMass(times) {
+            for (let i = 0; i < times; i++) if (!grow()) break;
+        }
+
+        function addMember(r, c, parent = null) {
+            let newMember = { r, c, connections: parent ? 1 : 0 };
+            grid[r][c] = newMember;
+            population.push(newMember);
+            const x = c * SLOT_SIZE + OFFSET;
+            const y = r * SLOT_SIZE + OFFSET;
+            ctx.fillStyle = COLOR_MEMBER; 
+            ctx.fillRect(x, y, MEMBER_SIZE, MEMBER_SIZE);
+            if (parent) {
+                ctx.fillStyle = COLOR_LINK;
+                let dr = r - parent.r; let dc = c - parent.c;
+                if (dc === 1)  ctx.fillRect(x - 10, y + 4, 10, 2); 
+                if (dc === -1) ctx.fillRect(x + 10, y + 4, 10, 2); 
+                if (dr === 1)  ctx.fillRect(x + 4, y - 10, 2, 10); 
+                if (dr === -1) ctx.fillRect(x + 4, y + 10, 2, 10); 
+            }
+        }
+
+        function getEmptyNeighbors(r, c) {
+            let n = [];
+            const dirs = [[0,1], [0,-1], [1,0], [-1,0]];
+            dirs.forEach(([dr, dc]) => {
+                let nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && !grid[nr][nc]) n.push({r: nr, c: nc});
+            });
+            return n;
+        }
+
+        function updateStats() {
+            const parcelPercent = ((population.length / TOTAL_PARCELS) * 100).toFixed(1);
+            stats.innerHTML = `Population: ${population.length} / ${MAX_POP}<br>Occupied: ${parcelPercent}%`;
+        }
+
+        drawGrid();
+    </script>
+</body>
+</html>
