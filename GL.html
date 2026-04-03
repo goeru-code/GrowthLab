@@ -6,344 +6,288 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
         body { 
-            margin: 0; 
-            padding: 0; 
-            background-color: #002366; 
-            color: white; 
+            margin: 0; padding: 0; 
+            background-color: #002366; color: white; 
             font-family: 'Roboto Mono', monospace; 
-            display: flex; 
-            height: 100vh;
-            overflow: hidden;
+            display: flex; height: 100vh; overflow: hidden;
         }
-
-        .content-wrapper { 
-            flex-grow: 1; 
-            display: flex; 
-            width: 100%;
-            height: 100vh; 
-        }
-
-        /* Control Panel Sidebar */
+        .content-wrapper { flex-grow: 1; display: flex; width: 100%; height: 100vh; }
         .gl-controls { 
-            width: 250px; 
-            background-color: rgba(255, 255, 255, 0.05); 
+            width: 270px; background-color: rgba(255, 255, 255, 0.05); 
             border-right: 1px solid rgba(255, 255, 255, 0.1); 
-            padding: 20px; 
-            display: flex; 
-            flex-direction: column; 
-            gap: 20px; 
-            box-sizing: border-box;
-            flex-shrink: 0;
-            position: relative;
+            padding: 15px; display: flex; flex-direction: column; 
+            gap: 12px; box-sizing: border-box; flex-shrink: 0;
+            overflow-y: auto;
         }
-
         .canvas-area { 
-            flex-grow: 1; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            background-color: #001a4d; 
-            overflow: auto; 
-            padding: 20px; 
+            flex-grow: 1; display: flex; justify-content: center; 
+            align-items: center; background-color: #001a4d; 
+            overflow: auto; padding: 15px; 
         }
-
-        canvas { 
-            border: 1px solid #00d4ff; 
-            background: #001a4d; 
-            box-shadow: 0 0 30px rgba(0,0,0,0.5); 
-        }
-
-        /* UI Elements */
-        .param-group { 
-            display: flex; 
-            flex-direction: column; 
-            gap: 5px; 
-            border-top: 1px solid rgba(255,255,255,0.1); 
-            padding-top: 10px; 
-            font-size: 13px; 
-        }
-
-        .param-group input { 
-            background: #001a4d; 
-            border: 1px solid #00d4ff; 
-            color: white; 
-            padding: 6px; 
-            border-radius: 3px; 
-            margin-bottom: 10px; 
-        }
-        
-        button { 
-            background: #0044cc; 
-            color: white; 
-            border: 1px solid white; 
-            padding: 12px; 
-            cursor: pointer; 
-            font-weight: bold; 
-            font-family: inherit; 
-        }
-
-        button:hover { 
-            background: white; 
-            color: #002366; 
-        }
-        
-        .reset-btn { 
-            border-color: #ff4d4d; 
-            color: #ff4d4d; 
-            margin-top: 10px; 
-        }
-
-        /* Back Link Styling */
-        .back-link {
-            margin-top: auto;
-            text-align: center;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .back-link a {
-            color: #00d4ff;
-            text-decoration: none;
-            font-size: 0.85em;
-            transition: opacity 0.2s;
-        }
-
-        .back-link a:hover {
-            text-decoration: underline;
-            opacity: 0.8;
-        }
-
-        #phaseDisplay { 
-            color: #00d4ff; 
-            font-size: 0.8em; 
-            margin-top: 5px; 
-        }
-
-        #stats { 
-            font-size: 0.85em; 
-            color: #cbd5e1; 
-            line-height: 1.6; 
-            margin-top: 10px; 
-        }
-
-        @media screen and (max-width: 768px) {
-            body { flex-direction: column; overflow-y: auto; }
-            .content-wrapper { flex-direction: column; height: auto; }
-            .gl-controls { width: 100%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
-            canvas { width: 100% !important; height: auto !important; }
-            .back-link { padding-bottom: 20px; }
-        }
+        canvas { border: 1px solid #00d4ff; background: #001a4d; box-shadow: 0 0 30px rgba(0,0,0,0.5); }
+        .param-group { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; font-size: 12px; }
+        .radio-section { display: flex; flex-direction: column; gap: 6px; padding-bottom: 5px; }
+        .radio-option { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: #00d4ff; }
+        .radio-option input { cursor: pointer; accent-color: #00d4ff; margin: 0; width: 16px; height: 16px; }
+        .stepper { display: flex; align-items: center; background: #001a4d; border: 1px solid #00d4ff; border-radius: 4px; overflow: hidden; }
+        .stepper button { background: #0044cc; color: white; border: none; width: 38px; height: 32px; font-size: 20px; cursor: pointer; padding: 0; display: flex; justify-content: center; align-items: center; }
+        .stepper button:hover { background: #00d4ff; color: #001a4d; }
+        .stepper input { flex-grow: 1; width: 100%; background: transparent !important; border: none !important; color: white; text-align: center; font-size: 16px; appearance: textfield; }
+        button#runBtn, .reset-btn { background: #0044cc; color: white; border: 1px solid white; padding: 10px; cursor: pointer; font-weight: bold; font-family: inherit; font-size: 13px; }
+        .reset-btn { border-color: #ff4d4d; color: #ff4d4d; background: transparent; margin-top: 5px; }
+        #stats { font-size: 0.8em; color: #cbd5e1; line-height: 1.4; margin-top: 5px; }
+        #phaseDisplay { color: #00d4ff; font-size: 0.75em; min-height: 1.2em; }
+        .back-link { margin-top: auto; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px; }
+        .back-link a { color: #00d4ff; text-decoration: none; font-size: 0.8em; }
     </style>
 </head>
-
 <body>
     <div class="content-wrapper">
         <div class="gl-controls">
-            <h2 style="margin: 0; font-size: 1.2em;">Growth Lab</h2>
-            
-            <div class="param-group">
-                <label>Target Houses (1-300):</label> 
-                <input type="number" id="hInput" value="40" min="1" max="300">
-                <label>Target Parks (0-150):</label> 
-                <input type="number" id="pInput" value="20" min="0" max="150">
+            <h2 style="margin: 0; font-size: 1.1em;">Growth Lab</h2>
+            <div class="radio-section">
+                <label class="radio-option"><input type="radio" name="logicType" value="random"> random streets</label>
+                <label class="radio-option"><input type="radio" name="logicType" value="clever" checked> clever streets</label>
             </div>
-
+            <div class="param-group">
+                <label>Max Villages:</label> <div class="stepper"><button onmousedown="startRepeat('vInput', -1)" onmouseup="stopRepeat()">-</button><input type="number" id="vInput" value="200" min="1" max="2000"><button onmousedown="startRepeat('vInput', 1)" onmouseup="stopRepeat()">+</button></div>
+                <label>Min Separation:</label> <div class="stepper"><button onmousedown="startRepeat('sInput', -1)" onmouseup="stopRepeat()">-</button><input type="number" id="sInput" value="10" min="0" max="100"><button onmousedown="startRepeat('sInput', 1)" onmouseup="stopRepeat()">+</button></div>
+                <label>Sim Speed (1-100):</label> <div class="stepper"><button onmousedown="startRepeat('speedInput', -5)" onmouseup="stopRepeat()">-</button><input type="number" id="speedInput" value="40" min="1" max="100"><button onmousedown="startRepeat('speedInput', 5)" onmouseup="stopRepeat()">+</button></div>
+                <label>Target Houses:</label> <div class="stepper"><button onmousedown="startRepeat('hInput', -1)" onmouseup="stopRepeat()">-</button><input type="number" id="hInput" value="60" min="5" max="300"><button onmousedown="startRepeat('hInput', 1)" onmouseup="stopRepeat()">+</button></div>
+                <label>Target Parks:</label> <div class="stepper"><button onmousedown="startRepeat('pInput', -1)" onmouseup="stopRepeat()">-</button><input type="number" id="pInput" value="30" min="2" max="150"><button onmousedown="startRepeat('pInput', 1)" onmouseup="stopRepeat()">+</button></div>
+                <label>Retry Limit:</label> <div class="stepper"><button onmousedown="startRepeat('rInput', -1)" onmouseup="stopRepeat()">-</button><input type="number" id="rInput" value="200" min="1" max="1000"><button onmousedown="startRepeat('rInput', 1)" onmouseup="stopRepeat()">+</button></div>
+            </div>
             <button id="runBtn" onclick="toggleSim()">Start Simulation</button>
             <button class="reset-btn" onclick="resetSim()">Reset Map</button>
-
-            <div id="stats">
-                Villages: 0<br>Area: 0%<br>Street/HousePark: 0.00
-            </div>
+            <div id="stats">Villages: 0<br>Area: 0%<br>Ratio: 0.00</div>
             <div id="phaseDisplay">Status: IDLE</div>
-
-            <div class="back-link">
-                <a href="index.html">← Back to eresweb.org</a>
-            </div>
+            <div class="back-link"><a href="index.html">← Back to eresweb.org</a></div>
         </div>
-
-        <div class="canvas-area">
-            <canvas id="simCanvas" width="900" height="900"></canvas>
-        </div>
+        <div class="canvas-area"><canvas id="simCanvas" width="900" height="900"></canvas></div>
     </div>
-
     <script>
         const canvas = document.getElementById('simCanvas');
         const ctx = canvas.getContext('2d');
-        const GS = 180; 
-        const SS = 5;   
+        const GS = 180, SS = 5;   
         let grid = Array.from({ length: GS }, () => Array(GS).fill(null));
-        let villages = []; 
-        let currentVillagePoints = [];
-        let hCount = 0, pCount = 0;
-        let phase = "IDLE";
-        let timer = null;
-        let waitTimer = 0;
+        let villages = [], currentVillagePoints = [], villageTiles = []; 
+        let hCount = 0, pCount = 0, retryCount = 0, phase = "IDLE", timer = null;
         let streetCursor = null;
+        let repeatTimer = null, repeatDelay = null;
 
-        function fill(x, y, type) {
+        function changeVal(id, delta) {
+            const el = document.getElementById(id);
+            let val = parseInt(el.value) + delta;
+            if (val < el.min) val = parseInt(el.min);
+            if (val > el.max) val = parseInt(el.max);
+            el.value = val;
+        }
+        function startRepeat(id, delta) { changeVal(id, delta); repeatDelay = setTimeout(() => { repeatTimer = setInterval(() => changeVal(id, delta), 100); }, 500); }
+        function stopRepeat() { clearTimeout(repeatDelay); clearInterval(repeatTimer); }
+
+        function fill(x, y, type, isRollbackable = true) {
+            if (x < 0 || x >= GS || y < 0 || y >= GS) return;
             grid[x][y] = type;
-            ctx.fillStyle = {HOUSE: "#0088cc", PARK: "#4dff88", STREET: "#ffffff"}[type];
-            ctx.fillRect(x * SS + 1, y * SS + 1, SS - 2, SS - 2);
+            if (type !== null) {
+                if (isRollbackable) villageTiles.push({x, y});
+                ctx.fillStyle = { HOUSE: "#0088cc", PARK: "#4dff88", STREET: "#ffffff", FAILED: "#ff8800" }[type];
+                ctx.fillRect(x * SS + 1, y * SS + 1, SS - 2, SS - 2);
+            } else { ctx.clearRect(x * SS + 1, y * SS + 1, SS - 2, SS - 2); }
         }
 
         function isAreaClear(x, y, radius) {
-            for (let i = -radius; i <= radius; i++) {
-                for (let j = -radius; j <= radius; j++) {
-                    let nx = x + i, ny = y + j;
+            for (let dx = -radius; dx <= radius; dx++) {
+                for (let dy = -radius; dy <= radius; dy++) {
+                    let nx = x + dx, ny = y + dy;
                     if (nx >= 0 && nx < GS && ny >= 0 && ny < GS) {
-                        if (grid[nx][ny] === "HOUSE" || grid[nx][ny] === "PARK") return false;
+                        if (grid[nx][ny] !== null && !villageTiles.some(t => t.x === nx && t.y === ny)) return false;
                     }
                 }
             }
             return true;
         }
 
-        function getGrowthSpots(points) {
+        function step() {
+            if (phase === "FINISHED" || phase === "IDLE") return;
+            let vMax = parseInt(document.getElementById('vInput').value);
+            let hTarget = parseInt(document.getElementById('hInput').value);
+            let pTarget = parseInt(document.getElementById('pInput').value);
+            let rMax = parseInt(document.getElementById('rInput').value);
+            let sepRadius = parseInt(document.getElementById('sInput').value);
+
+            if (phase === "START") {
+                if (villages.length >= vMax) { finalizeAll("TARGET REACHED"); return; }
+                if (retryCount >= rMax) { finalizeAll("MAX RETRIES REACHED"); return; }
+                let rx = Math.floor(Math.random() * GS), ry = Math.floor(Math.random() * GS);
+                if (!grid[rx][ry] && isAreaClear(rx, ry, sepRadius)) {
+                    villageTiles = []; fill(rx, ry, "HOUSE"); currentVillagePoints = [{x: rx, y: ry}]; hCount = 1; pCount = 0; phase = "GROW_HOUSES";
+                } else { retryCount++; }
+            } 
+            else if (phase === "GROW_HOUSES") {
+                if (hCount < hTarget) {
+                    let spots = getGrowthSpots();
+                    let validSpots = spots.filter(s => isAreaClear(s.x, s.y, sepRadius));
+                    if (validSpots.length > 0) {
+                        let s = validSpots[Math.floor(Math.random() * validSpots.length)];
+                        fill(s.x, s.y, "HOUSE"); currentVillagePoints.push({x: s.x, y: s.y}); hCount++;
+                    } else { rollback(); }
+                } else { phase = "GROW_PARKS"; }
+            }
+            else if (phase === "GROW_PARKS") {
+                if (pCount < pTarget) {
+                    let spots = getGrowthSpots();
+                    let validSpots = spots.filter(s => isAreaClear(s.x, s.y, sepRadius));
+                    if (validSpots.length > 0) {
+                        let s = validSpots[Math.floor(Math.random() * validSpots.length)];
+                        fill(s.x, s.y, "PARK"); currentVillagePoints.push({x: s.x, y: s.y}); pCount++;
+                    } else { rollback(); }
+                } else { initStreet(); }
+            }
+            else if (phase === "LAY_STREET") {
+                let dx = 0, dy = 0;
+                if (streetCursor.x !== streetCursor.tx) {
+                    dx = streetCursor.x < streetCursor.tx ? 1 : -1;
+                } else if (streetCursor.y !== streetCursor.ty) {
+                    dy = streetCursor.y < streetCursor.ty ? 1 : -1;
+                }
+
+                streetCursor.x += dx; 
+                streetCursor.y += dy;
+                let nx = streetCursor.x, ny = streetCursor.y;
+
+                if (nx < 0 || nx >= GS || ny < 0 || ny >= GS) { phase = "START"; return; }
+                
+                const cell = grid[nx][ny];
+
+                if (cell === "STREET" || (nx === streetCursor.tx && ny === streetCursor.ty)) {
+                    fill(nx, ny, "STREET", false);
+                    phase = "START"; 
+                    villageTiles = []; 
+                } else {
+                    fill(nx, ny, "STREET", false); 
+                }
+            }
+        }
+
+        function getGrowthSpots() {
             let spots = [];
-            points.forEach(p => {
+            currentVillagePoints.forEach(p => {
                 [[1,0],[-1,0],[0,1],[0,-1]].forEach(d => {
                     let nx = p.x + d[0], ny = p.y + d[1];
-                    if (nx >= 0 && nx < GS && ny >= 0 && ny < GS && !grid[nx][ny]) {
-                        spots.push({x: nx, y: ny});
-                    }
+                    if (nx >= 0 && nx < GS && ny >= 0 && ny < GS && !grid[nx][ny]) spots.push({x: nx, y: ny});
                 });
             });
             return spots;
         }
 
-        function step() {
-            let hTarget = Math.max(1, Math.min(300, parseInt(document.getElementById('hInput').value) || 1));
-            let pTarget = Math.max(0, Math.min(150, parseInt(document.getElementById('pInput').value) || 0));
-            document.getElementById('phaseDisplay').innerText = `Status: ${phase}`;
-
-            if (phase === "START") {
-                let startX, startY;
-                if (villages.length === 0) {
-                    startX = Math.floor(GS / 2); startY = Math.floor(GS / 2);
-                } else {
-                    let found = false;
-                    for(let i=0; i<2000; i++) {
-                        let rx = Math.floor(Math.random() * (GS - 20)) + 10;
-                        let ry = Math.floor(Math.random() * (GS - 20)) + 10;
-                        if (isAreaClear(rx, ry, 12)) {
-                            startX = rx; startY = ry; found = true; break;
-                        }
-                    }
-                    if (!found) { finalizeAll(); return; }
-                }
-                fill(startX, startY, "HOUSE");
-                villages.push({x: startX, y: startY, points: new Set([`${startX},${startY}`])});
-                currentVillagePoints = [{x: startX, y: startY}];
-                hCount = 1; pCount = 0; phase = "GROW_HOUSES";
-            } 
-            else if (phase === "GROW_HOUSES") {
-                if (hCount < hTarget) {
-                    let spots = getGrowthSpots(currentVillagePoints);
-                    if (spots.length > 0) {
-                        let s = spots[Math.floor(Math.random() * spots.length)];
-                        fill(s.x, s.y, "HOUSE");
-                        currentVillagePoints.push({x: s.x, y: s.y});
-                        villages[villages.length-1].points.add(`${s.x},${s.y}`);
-                        hCount++;
-                    } else { phase = "GROW_PARKS"; }
-                } else { phase = "GROW_PARKS"; }
-            }
-            else if (phase === "GROW_PARKS") {
-                if (pCount < pTarget) {
-                    let spots = getGrowthSpots(currentVillagePoints);
-                    if (spots.length > 0) {
-                        let s = spots[Math.floor(Math.random() * spots.length)];
-                        fill(s.x, s.y, "PARK");
-                        currentVillagePoints.push({x: s.x, y: s.y});
-                        villages[villages.length-1].points.add(`${s.x},${s.y}`);
-                        pCount++;
-                    } else { initStreet(); }
-                } else { initStreet(); }
-            }
-            else if (phase === "LAY_STREET") {
-                if (!streetCursor) { nextPhase(); return; }
-                let dx = 0, dy = 0;
-                if (streetCursor.x !== streetCursor.tx) dx = (streetCursor.tx > streetCursor.x) ? 1 : -1;
-                else if (streetCursor.y !== streetCursor.ty) dy = (streetCursor.ty > streetCursor.y) ? 1 : -1;
-                streetCursor.x += dx; streetCursor.y += dy;
-                let nx = streetCursor.x, ny = streetCursor.y;
-                if (nx < 0 || nx >= GS || ny < 0 || ny >= GS) { nextPhase(); return; }
-                const cell = grid[nx][ny];
-                const currentVillage = villages[villages.length - 1];
-                const isMyOwnBuilding = currentVillage.points.has(`${nx},${ny}`);
-                if ((cell && !isMyOwnBuilding) || (nx === streetCursor.tx && ny === streetCursor.ty)) {
-                    nextPhase();
-                } else {
-                    if (!cell || isMyOwnBuilding) fill(nx, ny, "STREET");
-                }
-            }
-            else if (phase === "COOLDOWN") {
-                waitTimer--; if (waitTimer <= 0) phase = "START";
-            }
-            updateUI();
+        function rollback() { 
+            villageTiles.forEach(t => fill(t.x, t.y, "FAILED", false)); 
+            villageTiles = []; currentVillagePoints = []; hCount = 0; pCount = 0; retryCount++; phase = "START"; 
         }
 
         function initStreet() {
-            if (villages.length < 2) { nextPhase(); return; }
-            let start = villages[villages.length - 1];
-            let target = villages[villages.length - 2];
-            streetCursor = { x: start.x, y: start.y, tx: target.x, ty: target.y };
+            const startPoint = currentVillagePoints[0];
+            let isClever = document.querySelector('input[name="logicType"]:checked').value === 'clever';
+
+            if (villages.length === 0) {
+                villages.push({x: startPoint.x, y: startPoint.y});
+                phase = "START"; villageTiles = [];
+                return;
+            }
+
+            let tx, ty;
+            let foundTarget = false;
+            let minDist = Infinity;
+
+            if (isClever) {
+                for (let x = 0; x < GS; x++) {
+                    for (let y = 0; y < GS; y++) {
+                        if (grid[x][y] === "STREET") {
+                            let d = Math.abs(x - startPoint.x) + Math.abs(y - startPoint.y);
+                            if (d < minDist) { minDist = d; tx = x; ty = y; foundTarget = true; }
+                        }
+                    }
+                }
+            }
+
+            if (!foundTarget) {
+                minDist = Infinity;
+                villages.forEach(v => {
+                    let d = Math.abs(v.x - startPoint.x) + Math.abs(v.y - startPoint.y);
+                    if (d < minDist) { minDist = d; tx = v.x; ty = v.y; foundTarget = true; }
+                });
+            }
+
+            villages.push({x: startPoint.x, y: startPoint.y});
+            retryCount = 0;
+            streetCursor = { x: startPoint.x, y: startPoint.y, tx: tx, ty: ty };
             phase = "LAY_STREET";
         }
 
-        function nextPhase() {
-            phase = "COOLDOWN"; waitTimer = 30; streetCursor = null;
+        function finalizeAll(msg) { 
+            phase = "FINISHED"; 
+            if (timer) { clearTimeout(timer); timer = null; } 
+            syncUI(msg); 
         }
 
-        function finalizeAll() {
-            phase = "FINISHED";
-            document.getElementById('phaseDisplay').innerText = `Status: GRID FULL`;
-            if (timer) { clearInterval(timer); timer = null; }
-            document.getElementById('runBtn').innerText = "Simulation Done";
-        }
-
-        function updateUI() {
+        function syncUI(customMsg = null) {
             let cells = grid.flat();
             let streets = cells.filter(x => x === "STREET").length;
-            let houses = cells.filter(x => x === "HOUSE").length;
-            let parks = cells.filter(x => x === "PARK").length;
-            let totalBuildings = houses + parks;
-            let occ = cells.filter(x => x !== null).length;
-            let pct = ((occ / (GS * GS)) * 100).toFixed(1);
-            let ratio = totalBuildings > 0 ? (streets / totalBuildings).toFixed(2) : "0.00";
-            document.getElementById('stats').innerHTML = `Villages: ${villages.length}<br>Area: ${pct}%<br>Street/HousePark: ${ratio}`;
+            let hp = cells.filter(x => x === "HOUSE" || x === "PARK").length;
+            let pct = (((cells.filter(x => x !== null && x !== "FAILED").length) / (GS * GS)) * 100).toFixed(1);
+            let ratio = hp > 0 ? (streets / hp).toFixed(2) : "0.00";
+            document.getElementById('stats').innerHTML = `Villages: ${villages.length}<br>Occupied Area: ${pct}%<br>Street/HousePark Ratio: ${ratio}`;
+            const statusEl = document.getElementById('phaseDisplay');
+            if (customMsg) statusEl.innerText = `Status: ${customMsg}`;
+            else if (phase === "START") statusEl.innerText = `Status: SEARCHING (${retryCount})`;
+            else statusEl.innerText = `Status: ${phase}`;
+            const btn = document.getElementById('runBtn');
+            if (phase === "FINISHED") btn.innerText = "Simulation Done";
+            else if (timer) btn.innerText = "Stop Simulation";
+            else btn.innerText = phase === "IDLE" ? "Start Simulation" : "Resume Simulation";
         }
 
         function toggleSim() {
-            if (timer) {
-                clearInterval(timer); timer = null;
-                document.getElementById('runBtn').innerText = "Resume Simulation";
-            } else {
-                if (phase === "IDLE" || phase === "FINISHED") { resetSim(); phase = "START"; }
-                timer = setInterval(() => { for(let i=0; i<3; i++) step(); }, 30);
-                document.getElementById('runBtn').innerText = "Stop Simulation";
+            if (phase === "FINISHED") return;
+            if (timer) { clearTimeout(timer); timer = null; syncUI(); } 
+            else {
+                if (phase === "IDLE") phase = "START";
+                const runLoop = () => {
+                    if (!timer) return;
+                    let speedVal = parseInt(document.getElementById('speedInput').value);
+                    
+                    // High-performance scaling for batch processing
+                    let batchSize = Math.max(1, Math.floor(1 + (speedVal * speedVal) / 350)); 
+                    let delay = Math.max(1, 151 - speedVal * 1.5);
+                    
+                    for(let i=0; i<batchSize; i++) { if (phase === "FINISHED") break; step(); }
+                    syncUI();
+                    if (phase !== "FINISHED") timer = setTimeout(runLoop, delay);
+                    else timer = null;
+                };
+                timer = setTimeout(runLoop, 10);
             }
         }
 
-        function resetSim() {
-            if (timer) { clearInterval(timer); timer = null; }
-            grid = Array.from({ length: GS }, () => Array(GS).fill(null));
-            ctx.clearRect(0,0,canvas.width,canvas.height);
-            villages = []; currentVillagePoints = []; hCount = 0; pCount = 0;
-            phase = "IDLE"; drawGridLines(); updateUI();
-            document.getElementById('runBtn').innerText = "Start Simulation";
+        function resetSim() { 
+            if (timer) { clearTimeout(timer); timer = null; } 
+            grid = Array.from({ length: GS }, () => Array(GS).fill(null)); 
+            ctx.clearRect(0,0,canvas.width,canvas.height); 
+            villages = []; villageTiles = []; retryCount = 0; phase = "IDLE"; 
+            drawGridLines(); syncUI(); 
         }
 
-        function drawGridLines() {
-            ctx.beginPath(); ctx.strokeStyle = "rgba(255,255,255,0.05)";
-            for(let i=0; i<=GS; i++) {
-                ctx.moveTo(i*SS, 0); ctx.lineTo(i*SS, canvas.height);
-                ctx.moveTo(0, i*SS); ctx.lineTo(canvas.width, i*SS);
-            }
-            ctx.stroke();
+        function drawGridLines() { 
+            ctx.beginPath(); 
+            ctx.strokeStyle = "rgba(255,255,255,0.05)"; 
+            for(let i=0; i<=GS; i++) { 
+                ctx.moveTo(i*SS, 0); ctx.lineTo(i*SS, canvas.height); 
+                ctx.moveTo(0, i*SS); ctx.lineTo(canvas.width, i*SS); 
+            } 
+            ctx.stroke(); 
         }
-
         drawGridLines();
+        syncUI();
     </script>
 </body>
 </html>
